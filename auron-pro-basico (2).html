@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURON PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-l:#F0C84A;--gold-d:#8B6914;
+  --blk:#0A0A0A;--s1:#111111;--s2:#1A1A1A;
+  --bg:rgba(201,168,76,.3);--bgs:rgba(201,168,76,.6);
+  --tx:#F5F0E8;--mt:rgba(245,240,232,.55);
+  --grn:#2ECC71;--red:#E74C3C;--blu:#3498DB;
+}
+html,body{background:var(--blk);color:var(--tx);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh}
+
+/* LOGIN */
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.login-logo{font-family:'Cinzel',serif;font-size:34px;font-weight:700;color:var(--gold);letter-spacing:4px;margin-bottom:4px;text-align:center}
+.login-logo span{color:var(--tx);font-weight:400}
+.login-sub{font-size:11px;color:var(--mt);letter-spacing:2px;text-transform:uppercase;margin-bottom:32px;text-align:center}
+.login-card{background:var(--s1);border:1px solid var(--bgs);border-top:3px solid var(--gold);border-radius:16px;padding:26px 22px;width:100%;max-width:320px}
+.tab-row{display:flex;margin-bottom:22px;border:1px solid var(--bg);border-radius:10px;overflow:hidden}
+.tab-btn{flex:1;padding:10px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;border:none;background:transparent;color:var(--mt);transition:.2s;font-family:'Inter',sans-serif}
+.tab-btn.active{background:rgba(201,168,76,.15);color:var(--gold)}
+.pin-role-label{font-size:11px;color:var(--mt);text-align:center;margin-bottom:16px;letter-spacing:.5px}
+.pin-display{display:flex;justify-content:center;gap:12px;margin-bottom:20px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--bgs);background:transparent;transition:.2s}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.pin-key{background:var(--s2);border:1px solid var(--bg);border-radius:10px;padding:14px;font-size:22px;font-family:'Cinzel',serif;font-weight:600;color:var(--tx);cursor:pointer;text-align:center;transition:.15s;user-select:none}
+.pin-key:hover{background:rgba(201,168,76,.12);border-color:var(--bgs);color:var(--gold)}
+.pin-key:active{transform:scale(.93)}
+.pin-key.del{font-size:16px;font-family:'Inter',sans-serif;color:var(--mt)}
+.pin-key.zero{grid-column:2}
+.pin-err{color:var(--red);font-size:12px;text-align:center;min-height:18px;margin-top:6px}
+.change-lnk{font-size:11px;color:var(--mt);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:center;display:block;margin-top:10px}
+.change-lnk:hover{color:var(--gold)}
+.barb-sel-list{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;max-height:190px;overflow-y:auto}
+.bsi{background:var(--s2);border:1px solid var(--bg);border-radius:10px;padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:11px;transition:.2s}
+.bsi:hover{border-color:var(--bgs)}
+.bsi.sel{border-color:var(--gold);background:rgba(201,168,76,.1)}
+.bsi-av{width:36px;height:36px;border-radius:50%;background:rgba(201,168,76,.15);border:1px solid var(--bg);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--gold);flex-shrink:0}
+.bsi-nome{font-size:13px;font-weight:500}
+.bsi-sub{font-size:10px;color:var(--mt);margin-top:1px}
+.login-btn{width:100%;padding:12px;background:var(--gold);border:none;border-radius:8px;color:var(--blk);font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.2s}
+.login-btn:hover{background:var(--gold-l)}
+.login-btn:disabled{opacity:.35;cursor:not-allowed}
+.setup-box{font-size:11px;color:var(--mt);text-align:center;margin-bottom:13px;line-height:1.6;padding:9px;background:rgba(201,168,76,.07);border-radius:8px;border:1px solid var(--bg)}
+
+/* APP */
+#app-screen{display:none}
+.hdr{background:var(--s1);border-bottom:2px solid var(--bgs);padding:13px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--gold);letter-spacing:3px}
+.logo span{color:var(--tx);font-weight:400}
+.hdr-r{display:flex;align-items:center;gap:9px}
+.ubadge{font-size:11px;background:rgba(201,168,76,.12);color:var(--gold);border:1px solid var(--bg);padding:4px 10px;border-radius:20px;font-weight:500}
+.logout-btn{font-size:11px;color:var(--mt);cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:4px 9px;transition:.2s}
+.logout-btn:hover{color:var(--red);border-color:rgba(231,76,60,.4)}
+.nav{background:var(--s1);display:flex;border-bottom:1px solid var(--bg);padding:0 4px;overflow-x:auto;position:sticky;top:52px;z-index:99}
+.nt{padding:11px 12px;font-size:10px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--mt);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:.2s;user-select:none}
+.nt:hover{color:var(--tx)}
+.nt.active{color:var(--gold);border-bottom-color:var(--gold)}
+.pg{display:none;padding:16px;max-width:960px;margin:0 auto}
+.pg.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.sc{background:var(--s1);border:1px solid var(--bg);border-radius:11px;padding:13px;text-align:center}
+.sv{font-family:'Cinzel',serif;font-size:20px;font-weight:600;color:var(--gold);line-height:1}
+.sl{font-size:10px;color:var(--mt);margin-top:3px;letter-spacing:.5px;text-transform:uppercase}
+.stit{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.stit::after{content:'';flex:1;height:1px;background:var(--bg)}
+.card{background:var(--s1);border:1px solid var(--bg);border-radius:13px;padding:16px;margin-bottom:13px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fl{font-size:10px;font-weight:600;letter-spacing:.8px;color:var(--mt);text-transform:uppercase}
+.fi{background:var(--s2);border:1px solid var(--bg);border-radius:7px;padding:9px 11px;color:var(--tx);font-size:13px;font-family:'Inter',sans-serif;outline:none;width:100%;transition:border-color .2s}
+.fi:focus{border-color:var(--gold)}
+.fi option{background:var(--s2)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.fg4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:11px}
+@media(max-width:600px){.fg2,.fg3,.fg4{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+.btn{border-radius:8px;font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;padding:11px 16px;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.bw{width:100%;justify-content:center}
+.bgold{background:var(--gold);color:var(--blk)}.bgold:hover{background:var(--gold-l)}
+.bgrn{background:var(--grn);color:var(--blk);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;padding:7px 11px;border-radius:6px;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:4px}
+.bred{background:transparent;border:1px solid rgba(231,76,60,.4);color:var(--red);font-size:11px;font-family:'Inter',sans-serif;padding:7px 11px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.bpdf{background:transparent;border:1px solid rgba(52,152,219,.4);color:var(--blu);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;padding:9px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pgsel{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.pgo{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--bg);color:var(--mt);background:transparent;transition:.2s}
+.pgo.ap{background:rgba(46,204,113,.18);color:var(--grn);border-color:rgba(46,204,113,.5)}
+.pgo.ad{background:rgba(201,168,76,.18);color:var(--gold);border-color:var(--bgs)}
+.pgo.ac{background:rgba(52,152,219,.18);color:var(--blu);border-color:rgba(52,152,219,.5)}
+.pgo.af{background:rgba(231,76,60,.15);color:var(--red);border-color:rgba(231,76,60,.4)}
+.empty{text-align:center;padding:42px 20px;color:var(--mt)}
+.empty .ei{font-size:40px;display:block;margin-bottom:10px;opacity:.4}
+.fi-item{background:var(--s1);border:1px solid var(--bg);border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:flex-start;gap:10px}
+.fi-num{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--gold);min-width:22px;text-align:center;margin-top:2px}
+.fi-info{flex:1;min-width:0}
+.fi-nome{font-size:14px;font-weight:500}
+.fi-det{font-size:11px;color:var(--mt);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.fi-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.fi-val{font-family:'Cinzel',serif;font-size:14px;font-weight:600;color:var(--gold-l)}
+.fi-acts{display:flex;gap:5px}
+.sbg{font-size:9px;padding:2px 7px;border-radius:20px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;display:inline-block;margin-top:4px}
+.sw{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid var(--bg)}
+.so{background:rgba(46,204,113,.12);color:var(--grn);border:1px solid rgba(46,204,113,.3)}
+.sag{background:rgba(52,152,219,.12);color:var(--blu);border:1px solid rgba(52,152,219,.3)}
+.ag-item{background:var(--s1);border:1px solid var(--bg);border-left:3px solid var(--blu);border-radius:10px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.ag-hora{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--blu);min-width:50px;text-align:center}
+.ag-info{flex:1}
+.ag-nome{font-size:14px;font-weight:500}
+.ag-det{font-size:11px;color:var(--mt);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.bc{background:var(--s1);border:1px solid var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.bav{width:42px;height:42px;border-radius:50%;background:rgba(201,168,76,.15);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0}
+.bi{flex:1}.bn{font-size:13px;font-weight:500}.bs{font-size:11px;color:var(--mt);margin-top:2px}
+.bdel{background:transparent;border:1px solid rgba(231,76,60,.3);color:rgba(231,76,60,.6);cursor:pointer;border-radius:6px;padding:5px 9px;font-size:11px;display:flex;align-items:center;gap:4px;transition:.2s}
+.bdel:hover{border-color:var(--red);color:var(--red)}
+.abf{display:flex;gap:9px;align-items:flex-end;margin-bottom:13px}
+.abf .fg{flex:1;margin-bottom:0}
+.hc-item{background:var(--s1);border:1px solid var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:.2s}
+.hc-item:hover{border-color:var(--bgs)}
+.hc-nome{font-size:14px;font-weight:500;display:flex;justify-content:space-between}
+.hc-det{font-size:11px;color:var(--mt);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.hc-count{font-family:'Cinzel',serif;font-size:13px;color:var(--gold)}
+.ac-wrap{position:relative}
+.ac-list{position:absolute;top:100%;left:0;right:0;background:var(--s2);border:1px solid var(--bgs);border-radius:8px;z-index:200;max-height:160px;overflow-y:auto;display:none}
+.ac-list.open{display:block}
+.ac-item{padding:9px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--bg)}
+.ac-item:last-child{border-bottom:none}
+.ac-item:hover{background:rgba(201,168,76,.1);color:var(--gold)}
+.ac-sub{font-size:10px;color:var(--mt);margin-top:1px}
+.rel-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.rexrow{display:flex;justify-content:flex-end;margin-bottom:13px}
+.rsum4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:13px}
+@media(max-width:600px){.rsum4{grid-template-columns:repeat(2,1fr)}}
+.rcard{background:var(--s1);border:1px solid var(--bg);border-radius:10px;padding:12px;text-align:center}
+.rv{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:var(--gold)}
+.rl{font-size:10px;color:var(--mt);margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+.bsumm{background:var(--s2);border:1px solid var(--bg);border-radius:10px;padding:12px;margin-bottom:13px}
+.bsr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bg);font-size:12px}
+.bsr:last-child{border-bottom:none}
+.bsn{display:flex;align-items:center;gap:7px;color:var(--tx)}
+.bsv{color:var(--gold);font-family:'Cinzel',serif;font-size:13px;font-weight:600}
+.rank-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bg)}
+.rank-item:last-child{border-bottom:none}
+.rank-num{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--gold-d);min-width:20px}
+.rank-bar-wrap{flex:1}
+.rank-nome{font-size:12px;font-weight:500;margin-bottom:3px}
+.rank-bar{height:5px;background:rgba(201,168,76,.15);border-radius:3px;overflow:hidden}
+.rank-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold-l));border-radius:3px}
+.rank-info{font-size:11px;color:var(--mt);white-space:nowrap;text-align:right}
+.rtbl{width:100%;border-collapse:collapse;font-size:12px}
+.rtbl th{text-align:left;padding:8px 9px;border-bottom:2px solid var(--bgs);color:var(--gold);font-size:9px;letter-spacing:1px;text-transform:uppercase;font-weight:500;white-space:nowrap}
+.rtbl td{padding:7px 9px;border-bottom:1px solid var(--bg);vertical-align:middle}
+.rtbl tr:last-child td{border-bottom:none}
+.rtbl tr:hover td{background:rgba(201,168,76,.04)}
+.pb{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500;white-space:nowrap}
+.pp{background:rgba(46,204,113,.15);color:var(--grn);border:1px solid rgba(46,204,113,.3)}
+.pd{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid var(--bg)}
+.pc{background:rgba(52,152,219,.15);color:var(--blu);border:1px solid rgba(52,152,219,.3)}
+.pf{background:rgba(231,76,60,.12);color:var(--red);border:1px solid rgba(231,76,60,.3)}
+.tab-sub{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.tsub{padding:6px 13px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--bg);color:var(--mt);background:transparent;transition:.2s}
+.tsub.active{background:rgba(201,168,76,.15);color:var(--gold);border-color:var(--bgs)}
+.mov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.88);z-index:999;align-items:center;justify-content:center;padding:16px}
+.mov.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--bgs);border-top:3px solid var(--gold);border-radius:14px;padding:22px;width:100%;max-width:400px;max-height:92vh;overflow-y:auto}
+.mtit{font-family:'Cinzel',serif;font-size:15px;color:var(--gold);letter-spacing:1.5px;margin-bottom:4px;text-align:center}
+.msub{font-size:11px;color:var(--mt);text-align:center;margin-bottom:16px}
+.mi{background:var(--s2);border:1px solid var(--bg);border-radius:8px;padding:12px;margin-bottom:12px}
+.mr{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px}
+.mr:last-child{margin-bottom:0}
+.mrl{color:var(--mt)}.mrv{font-weight:500}.mrv.g{color:var(--gold);font-family:'Cinzel',serif;font-size:14px}
+.mlbl{font-size:9px;letter-spacing:1px;color:var(--gold-d);text-transform:uppercase;margin-bottom:5px;font-weight:600}
+.mprev{background:var(--s2);border:1px solid var(--bg);border-radius:8px;padding:11px;font-size:11px;color:var(--mt);line-height:1.7;margin-bottom:12px;white-space:pre-wrap}
+.wabtn{width:100%;padding:12px;background:#25D366;border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:7px}
+.wabtn:hover{opacity:.9}
+.cbtn{width:100%;padding:9px;background:transparent;border:1px solid rgba(255,255,255,.15);border-radius:8px;color:var(--mt);font-size:12px;cursor:pointer;transition:.2s}
+.cbtn:hover{border-color:var(--bgs);color:var(--tx)}
+.hhi{background:var(--s2);border-radius:8px;padding:9px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.hhi-s{font-weight:500}.hhi-v{font-family:'Cinzel',serif;color:var(--gold);font-size:13px}
+.hhi-d{font-size:10px;color:var(--mt);margin-top:2px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--s2);border:1px solid var(--gold);border-radius:10px;padding:10px 15px;font-size:12px;color:var(--gold);z-index:9999;display:none;align-items:center;gap:7px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.toast.show{display:flex}
+hr.div{border:none;border-top:1px solid var(--bg);margin:13px 0}
+.cfg-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--bg)}
+.cfg-row:last-child{border-bottom:none}
+.cfg-lbl{font-size:13px;font-weight:500}
+.cfg-sub{font-size:11px;color:var(--mt);margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen">
+  <div class="login-logo">AURON<span> PRO</span></div>
+  <div class="login-sub">Barbearia Premium</div>
+  <div class="login-card">
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="swLTab('admin')" id="ltab-admin">◈ Administrador</button>
+      <button class="tab-btn" onclick="swLTab('barb')" id="ltab-barb">✂ Barbeiro</button>
+    </div>
+
+    <!-- ADMIN PIN -->
+    <div id="l-admin">
+      <div class="pin-role-label">PIN do Administrador</div>
+      <div class="pin-display" id="pd-admin">
+        <div class="pin-dot" id="pda-0"></div><div class="pin-dot" id="pda-1"></div>
+        <div class="pin-dot" id="pda-2"></div><div class="pin-dot" id="pda-3"></div>
+      </div>
+      <div class="pin-pad">
+        <div class="pin-key" onclick="pk('a',1)">1</div><div class="pin-key" onclick="pk('a',2)">2</div><div class="pin-key" onclick="pk('a',3)">3</div>
+        <div class="pin-key" onclick="pk('a',4)">4</div><div class="pin-key" onclick="pk('a',5)">5</div><div class="pin-key" onclick="pk('a',6)">6</div>
+        <div class="pin-key" onclick="pk('a',7)">7</div><div class="pin-key" onclick="pk('a',8)">8</div><div class="pin-key" onclick="pk('a',9)">9</div>
+        <div class="pin-key zero" onclick="pk('a',0)">0</div><div class="pin-key del" onclick="pd('a')">⌫</div>
+      </div>
+      <div class="pin-err" id="perr-a"></div>
+      <span class="change-lnk" onclick="openPinModal('admin')">Alterar PIN do administrador</span>
+    </div>
+
+    <!-- BARBEIRO SELECT + PIN -->
+    <div id="l-barb" style="display:none">
+      <div id="bs-sel">
+        <div class="pin-role-label">Selecione seu nome</div>
+        <div class="barb-sel-list" id="bsl"></div>
+        <button class="login-btn" id="bs-btn" onclick="bsNext()" disabled>Continuar →</button>
+      </div>
+      <div id="bs-pin" style="display:none">
+        <div class="pin-role-label" id="bs-pin-lbl">Seu PIN</div>
+        <div class="pin-display" id="pd-barb">
+          <div class="pin-dot" id="pdb-0"></div><div class="pin-dot" id="pdb-1"></div>
+          <div class="pin-dot" id="pdb-2"></div><div class="pin-dot" id="pdb-3"></div>
+        </div>
+        <div class="pin-pad">
+          <div class="pin-key" onclick="pk('b',1)">1</div><div class="pin-key" onclick="pk('b',2)">2</div><div class="pin-key" onclick="pk('b',3)">3</div>
+          <div class="pin-key" onclick="pk('b',4)">4</div><div class="pin-key" onclick="pk('b',5)">5</div><div class="pin-key" onclick="pk('b',6)">6</div>
+          <div class="pin-key" onclick="pk('b',7)">7</div><div class="pin-key" onclick="pk('b',8)">8</div><div class="pin-key" onclick="pk('b',9)">9</div>
+          <div class="pin-key zero" onclick="pk('b',0)">0</div><div class="pin-key del" onclick="pd('b')">⌫</div>
+        </div>
+        <div class="pin-err" id="perr-b"></div>
+        <span class="change-lnk" onclick="bsBack()">← Trocar barbeiro</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app-screen">
+  <div class="hdr">
+    <div class="logo">AURON<span> PRO</span></div>
+    <div class="hdr-r">
+      <div class="ubadge" id="ubadge">—</div>
+    <div style="font-size:9px;background:rgba(201,168,76,.1);color:var(--gold);border:1px solid var(--bg);padding:3px 8px;border-radius:20px;font-weight:600">BÁSICO</div>
+      <button class="logout-btn" onclick="logout()">Sair</button>
+    </div>
+  </div>
+  <div class="nav" id="nav">
+    <div class="nt active" onclick="sw('fila')" id="t-fila">✂ Fila</div>
+    <div class="nt" onclick="sw('agenda')" id="t-agenda">◷ Agenda</div>
+    <div class="nt" onclick="sw('cad')" id="t-cad">+ Cliente</div>
+    <div class="nt ao" onclick="sw('barb')" id="t-barb">◈ Barbeiros</div>
+    <div class="nt" onclick="sw('hc')" id="t-hc">♟ Clientes</div>
+    <div class="nt ao" onclick="bloqueado('Relatório')" id="t-rel">▦ Relatório 🔒</div>
+    <div class="nt ao" onclick="sw('cfg')" id="t-cfg">⚙ Config</div>
+  </div>
+
+  <!-- FILA -->
+  <div class="pg on" id="pg-fila">
+    <div class="stats">
+      <div class="sc"><div class="sv" id="sf">0</div><div class="sl">Na Fila</div></div>
+      <div class="sc"><div class="sv" id="sa">0</div><div class="sl">Atendidos</div></div>
+      <div class="sc"><div class="sv" id="sfat">R$0</div><div class="sl">Faturado</div></div>
+      <div class="sc"><div class="sv" id="sag">0</div><div class="sl">Agendados</div></div>
+    </div>
+    <div class="stit">Fila de Atendimento</div>
+    <div id="fila-list"></div>
+  </div>
+
+  <!-- AGENDA -->
+  <div class="pg" id="pg-agenda">
+    <div class="stit">Novo Agendamento</div>
+    <div class="card">
+      <div class="fg2">
+        <div class="fg"><label class="fl">Nome do Cliente</label>
+          <div class="ac-wrap"><input class="fi" id="ag-nome" placeholder="Ex: João Silva" autocomplete="off" oninput="acB(this.value,'ac-ag','ag-tel')" onblur="setTimeout(function(){closeAc('ac-ag')},200)"><div class="ac-list" id="ac-ag"></div></div>
+        </div>
+        <div class="fg"><label class="fl">WhatsApp</label><input class="fi" id="ag-tel" placeholder="11999998888" type="tel"></div>
+      </div>
+      <div class="fg4">
+        <div class="fg"><label class="fl">Data</label><input class="fi" id="ag-data" type="date"></div>
+        <div class="fg"><label class="fl">Horário</label><input class="fi" id="ag-hora" type="time"></div>
+        <div class="fg"><label class="fl">Serviço</label>
+          <select class="fi" id="ag-serv"><option value="">Selecione...</option><option>Corte Clássico</option><option>Corte + Barba</option><option>Barba Completa</option><option>Degradê</option><option>Hidratação</option><option>Sobrancelha</option><option>Pigmentação</option><option>VIP Completo</option></select>
+        </div>
+        <div class="fg"><label class="fl">Barbeiro</label><select class="fi" id="ag-barb"><option value="">Selecione...</option></select></div>
+      </div>
+      <div class="fg2" style="margin-bottom:13px">
+        <div class="fg"><label class="fl">Valor (R$)</label><input class="fi" id="ag-val" type="number" placeholder="0,00" min="0" step="0.50"></div>
+        <div class="fg"><label class="fl">Observação</label><input class="fi" id="ag-obs" placeholder="Ex: degradê baixo..."></div>
+      </div>
+      <button class="btn bgold bw" onclick="addAg()">◷ Agendar e Confirmar via WhatsApp</button>
+    </div>
+    <div class="stit">Agenda de Hoje</div>
+    <div id="ag-list"></div>
+  </div>
+
+  <!-- CAD CLIENTE -->
+  <div class="pg" id="pg-cad">
+    <div class="stit">Adicionar à Fila Agora</div>
+    <div class="card">
+      <div class="fg2">
+        <div class="fg"><label class="fl">Nome do Cliente</label>
+          <div class="ac-wrap"><input class="fi" id="c-nome" placeholder="Ex: João Silva" autocomplete="off" oninput="acB(this.value,'ac-cad','c-tel')" onblur="setTimeout(function(){closeAc('ac-cad')},200)"><div class="ac-list" id="ac-cad"></div></div>
+        </div>
+        <div class="fg"><label class="fl">WhatsApp</label><input class="fi" id="c-tel" placeholder="11999998888" type="tel"></div>
+      </div>
+      <div class="fg3">
+        <div class="fg"><label class="fl">Serviço</label>
+          <select class="fi" id="c-serv"><option value="">Selecione...</option><option>Corte Clássico</option><option>Corte + Barba</option><option>Barba Completa</option><option>Degradê</option><option>Hidratação</option><option>Sobrancelha</option><option>Pigmentação</option><option>VIP Completo</option></select>
+        </div>
+        <div class="fg"><label class="fl">Barbeiro</label><select class="fi" id="c-barb"><option value="">Selecione...</option></select></div>
+        <div class="fg"><label class="fl">Valor (R$)</label><input class="fi" id="c-val" type="number" placeholder="0,00" min="0" step="0.50"></div>
+      </div>
+      <div class="fg" style="margin-bottom:13px">
+        <label class="fl">Pagamento</label>
+        <div class="pgsel">
+          <button class="pgo" onclick="spg('Pix',this)">Pix</button>
+          <button class="pgo" onclick="spg('Dinheiro',this)">Dinheiro</button>
+          <button class="pgo" onclick="spg('Cartão',this)">Cartão</button>
+          <button class="pgo" onclick="spg('Fiado',this)">Fiado</button>
+        </div>
+      </div>
+      <hr class="div">
+      <button class="btn bgold bw" onclick="addCliente()">✓ Adicionar à Fila</button>
+    </div>
+  </div>
+
+  <!-- BARBEIROS -->
+  <div class="pg" id="pg-barb">
+    <div class="stit">Equipe de Barbeiros</div>
+    <div class="card">
+      <div class="abf">
+        <div class="fg" style="margin-bottom:0"><label class="fl">Nome</label><input class="fi" id="b-nome" placeholder="Ex: Carlos Mendes"></div>
+        <div class="fg" style="margin-bottom:0;min-width:90px"><label class="fl">Comissão %</label><input class="fi" id="b-com" type="number" value="40" min="0" max="100"></div>
+        <div class="fg" style="margin-bottom:0;min-width:110px"><label class="fl">PIN (4 dígitos)</label><input class="fi" id="b-pin" type="password" maxlength="4" placeholder="••••"></div>
+        <button class="btn bgold" onclick="addBarb()" style="margin-bottom:0">+ Add</button>
+      </div>
+      <div id="barb-list"><div class="empty"><span class="ei">✂</span><div>Nenhum barbeiro cadastrado.</div></div></div>
+    </div>
+  </div>
+
+  <!-- HISTORICO CLIENTES -->
+  <div class="pg" id="pg-hc">
+    <div class="stit">Histórico de Clientes</div>
+    <div class="card" style="padding:12px 16px"><input class="fi" id="hc-busca" placeholder="Buscar cliente pelo nome..." oninput="renderHC()" style="margin-bottom:0"></div>
+    <div id="hc-list"></div>
+  </div>
+
+  <!-- RELATORIO -->
+  <div class="pg" id="pg-rel">
+    <div class="stit">Relatório Diário</div>
+    <div class="rel-filters">
+      <div class="fg" style="margin-bottom:0"><label class="fl">Data</label><input type="date" class="fi" id="f-data" onchange="renderRel()"></div>
+      <div class="fg" style="margin-bottom:0"><label class="fl">Barbeiro</label><select class="fi" id="f-barb" onchange="renderRel()"><option value="">Todos</option></select></div>
+    </div>
+    <div class="tab-sub">
+      <div class="tsub active" onclick="swRel('geral',this)">Geral</div>
+      <div class="tsub" onclick="swRel('barbeiros',this)">Barbeiros + Comissão</div>
+      <div class="tsub" onclick="swRel('servicos',this)">Serviços Mais Vendidos</div>
+    </div>
+    <div class="rexrow"><button class="bpdf" onclick="exportRel()">↓ Exportar TXT</button></div>
+    <div id="rel-cont"></div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="pg" id="pg-cfg">
+    <div class="stit">Configurações</div>
+    <div class="card">
+      <div class="cfg-row">
+        <div><div class="cfg-lbl">PIN do Administrador</div><div class="cfg-sub">PIN padrão: 1234 — altere para maior segurança</div></div>
+        <button class="btn bgold" style="padding:8px 13px;font-size:10px" onclick="openPinModal('admin')">Alterar PIN</button>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-lbl">PINs dos Barbeiros</div><div class="cfg-sub">Gerencie os PINs individuais na aba Barbeiros</div></div>
+        <button class="btn" style="padding:8px 13px;font-size:10px;border:1px solid var(--gold);color:var(--gold);background:transparent" onclick="sw('barb')">→ Barbeiros</button>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-lbl">Modo Barbeiro</div><div class="cfg-sub">Barbeiro vê apenas sua própria fila e clientes</div></div>
+        <span style="font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(46,204,113,.12);color:var(--grn);border:1px solid rgba(46,204,113,.3);font-weight:600">✓ Ativo</span>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-lbl">Limpar Dados do Dia</div><div class="cfg-sub">Remove fila e agendamentos do dia atual (histórico mantido)</div></div>
+        <button class="btn" style="padding:8px 13px;font-size:10px;border:1px solid rgba(231,76,60,.4);color:var(--red);background:transparent" onclick="limparDadosDia()">Limpar Dia</button>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-lbl">Anti-ban WhatsApp</div><div class="cfg-sub">100% manual — nunca envia automaticamente</div></div>
+        <span style="font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(201,168,76,.12);color:var(--gold);border:1px solid var(--bg);font-weight:600">✓ Seguro</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FINALIZAR -->
+<div class="mov" id="mod-fin">
+  <div class="modal">
+    <div class="mtit">✓ Finalizar Atendimento</div>
+    <div class="msub">Revise e envie confirmação via WhatsApp</div>
+    <div class="mi" id="m-info"></div>
+    <div class="mlbl">↗ Mensagem que será enviada</div>
+    <div class="mprev" id="m-msg"></div>
+    <button class="wabtn" onclick="abrirWA()">▲ Abrir WhatsApp para Enviar</button>
+    <button class="cbtn" onclick="fMod('mod-fin')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL AGENDA -->
+<div class="mov" id="mod-ag">
+  <div class="modal">
+    <div class="mtit">◷ Agendamento Confirmado</div>
+    <div class="msub">WhatsApp abrirá com a mensagem pronta</div>
+    <div class="mi" id="mag-info"></div>
+    <div class="mlbl">↗ Mensagem de confirmação</div>
+    <div class="mprev" id="mag-msg"></div>
+    <button class="wabtn" onclick="confirmarAgWA()">▲ Enviar via WhatsApp</button>
+    <button class="cbtn" onclick="fMod('mod-ag')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL HISTORICO CLIENTE -->
+<div class="mov" id="mod-hc">
+  <div class="modal">
+    <div class="mtit" id="mhc-nome">—</div>
+    <div class="msub" id="mhc-tel">—</div>
+    <div class="mi" id="mhc-stats"></div>
+    <div class="stit" style="font-size:10px;margin-top:4px">Últimos Atendimentos</div>
+    <div id="mhc-hist"></div>
+    <button class="cbtn" style="margin-top:10px" onclick="fMod('mod-hc')">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL TROCAR PIN -->
+<div class="mov" id="mod-pin">
+  <div class="modal">
+    <div class="mtit" id="mod-pin-tit">Alterar PIN</div>
+    <div class="msub">Digite o novo PIN de 4 dígitos numéricos</div>
+    <div class="setup-box">PIN padrão do administrador: <strong style="color:var(--gold)">1234</strong></div>
+    <div class="fg"><label class="fl">Novo PIN</label><input class="fi" id="np1" type="password" maxlength="4" placeholder="••••" style="letter-spacing:4px;font-size:18px;text-align:center"></div>
+    <div class="fg" style="margin-bottom:14px"><label class="fl">Confirmar PIN</label><input class="fi" id="np2" type="password" maxlength="4" placeholder="••••" style="letter-spacing:4px;font-size:18px;text-align:center"></div>
+    <div class="pin-err" id="pin-chg-err" style="margin-bottom:10px"></div>
+    <button class="btn bgold bw" onclick="salvarPin()">Salvar Novo PIN</button>
+    <button class="cbtn" style="margin-top:8px" onclick="fMod('mod-pin')">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var PLANO='Básico';
+function bloqueado(m){alert('🔒 '+m+' disponível no Plano Profissional ou superior.\n\nFaça upgrade em: auronpro.com.br');}
+var fila=[],hist=[],barbs=[],ags=[],selFin=null,selAg=null,pgSel='',relTab='geral';
+var cur=null,selBid=null,pinFor=null;
+var buf={a:'',b:''};
+
+/* PINS */
+function getPins(){try{var p=localStorage.getItem('ap');return p?JSON.parse(p):{admin:'1234',barbs:{}};}catch(e){return {admin:'1234',barbs:{}};}}
+function savePins(p){try{localStorage.setItem('ap',JSON.stringify(p));}catch(e){}}
+
+/* UTILS */
+function toast(m){var t=document.getElementById('toast');t.textContent='✓ '+m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+function hora(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function hoje(){return new Date().toLocaleDateString('pt-BR');}
+function hojeISO(){return new Date().toISOString().split('T')[0];}
+function gbn(id){var b=barbs.find(function(x){return x.id==id;});return b?b.nome:'Sem barbeiro';}
+function gbc(id){var b=barbs.find(function(x){return x.id==id;});return b?b.com:40;}
+function ini(n){return n.split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);}
+function pgC(p){return p==='Pix'?'pp':p==='Cartão'?'pc':p==='Fiado'?'pf':'pd';}
+function fmtD(iso){if(!iso)return '';var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function fmtDia(iso){if(!iso)return '';var d=new Date(iso+'T12:00:00');return['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()];}
+function isAdmin(){return cur&&cur.role==='admin';}
+
+/* ── LOGIN ── */
+function swLTab(t){
+  document.getElementById('l-admin').style.display=t==='admin'?'block':'none';
+  document.getElementById('l-barb').style.display=t==='barb'?'block':'none';
+  document.getElementById('ltab-admin').classList.toggle('active',t==='admin');
+  document.getElementById('ltab-barb').classList.toggle('active',t==='barb');
+  buf.a='';buf.b='';updDots('a');updDots('b');
+  if(t==='barb')renderBSL();
+}
+function updDots(k){
+  var pre=k==='a'?'pda':'pdb';
+  for(var i=0;i<4;i++){var d=document.getElementById(pre+'-'+i);if(d)d.classList.toggle('filled',i<buf[k].length);}
+}
+function pk(k,n){
+  if(buf[k].length>=4)return;
+  buf[k]+=n;updDots(k);
+  if(buf[k].length===4)setTimeout(function(){checkPin(k);},120);
+}
+function pd(k){buf[k]=buf[k].slice(0,-1);updDots(k);}
+function pinErr(k,m){
+  var el=document.getElementById('perr-'+k);if(el)el.textContent=m;
+  setTimeout(function(){if(el)el.textContent='';},2200);
+  var disp=document.getElementById('pd-'+(k==='a'?'admin':'barb'));
+  if(disp){disp.style.transform='translateX(7px)';setTimeout(function(){disp.style.transform='translateX(-7px)';setTimeout(function(){disp.style.transform='';},80);},80);}
+  buf[k]='';updDots(k);
+}
+function checkPin(k){
+  var pins=getPins();
+  if(k==='a'){
+    if(buf.a===pins.admin)entrar({role:'admin'});
+    else pinErr('a','PIN incorreto. Tente novamente.');
+  } else {
+    var bp=pins.barbs[selBid]||'1234';
+    if(buf.b===bp){var b=barbs.find(function(x){return x.id==selBid;});entrar({role:'barb',id:b.id,nome:b.nome});}
+    else pinErr('b','PIN incorreto. Tente novamente.');
+  }
+}
+function entrar(u){
+  cur=u;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  document.getElementById('ubadge').textContent=u.role==='admin'?'◈ Administrador':'✂ '+u.nome;
+  document.querySelectorAll('.ao').forEach(function(el){el.style.display=isAdmin()?'flex':'none';});
+  sw('fila');
+  toast('Bem-vindo'+(u.role==='admin'?', Administrador!':'!, '+u.nome));
+}
+function logout(){
+  cur=null;selBid=null;buf={a:'',b:''};updDots('a');updDots('b');
+  document.getElementById('bs-sel').style.display='block';
+  document.getElementById('bs-pin').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app-screen').style.display='none';
+  swLTab('admin');
+}
+/* barbeiro select */
+function renderBSL(){
+  selBid=null;document.getElementById('bs-btn').disabled=true;
+  var el=document.getElementById('bsl');
+  if(!barbs.length){el.innerHTML='<div style="text-align:center;padding:18px;color:var(--mt);font-size:12px">Nenhum barbeiro cadastrado.<br>Peça ao administrador.</div>';return;}
+  el.innerHTML=barbs.map(function(b){
+    var ats=hist.filter(function(h){return h.bid==b.id;}).length;
+    return '<div class="bsi" id="bsi-'+b.id+'" onclick="selB('+b.id+')">'+
+      '<div class="bsi-av">'+ini(b.nome)+'</div>'+
+      '<div><div class="bsi-nome">'+b.nome+'</div><div class="bsi-sub">'+ats+' atend. hoje</div></div></div>';
+  }).join('');
+}
+function selB(id){
+  selBid=id;
+  document.querySelectorAll('.bsi').forEach(function(e){e.classList.remove('sel');});
+  var el=document.getElementById('bsi-'+id);if(el)el.classList.add('sel');
+  document.getElementById('bs-btn').disabled=false;
+}
+function bsNext(){
+  if(!selBid)return;
+  var b=barbs.find(function(x){return x.id==selBid;});
+  document.getElementById('bs-pin-lbl').textContent='PIN de '+b.nome;
+  document.getElementById('bs-sel').style.display='none';
+  document.getElementById('bs-pin').style.display='block';
+  buf.b='';updDots('b');
+}
+function bsBack(){
+  document.getElementById('bs-sel').style.display='block';
+  document.getElementById('bs-pin').style.display='none';
+  selBid=null;document.querySelectorAll('.bsi').forEach(function(e){e.classList.remove('sel');});
+  document.getElementById('bs-btn').disabled=true;
+}
+/* trocar PIN */
+function openPinModal(f){
+  pinFor=f;
+  document.getElementById('mod-pin-tit').textContent=f==='admin'?'PIN do Administrador':'PIN do Barbeiro';
+  document.getElementById('np1').value='';document.getElementById('np2').value='';
+  document.getElementById('pin-chg-err').textContent='';
+  document.getElementById('mod-pin').classList.add('open');
+}
+function salvarPin(){
+  var p1=document.getElementById('np1').value.trim();
+  var p2=document.getElementById('np2').value.trim();
+  var err=document.getElementById('pin-chg-err');
+  if(!/^\d{4}$/.test(p1)){err.textContent='PIN deve ter exatamente 4 dígitos.';return;}
+  if(p1!==p2){err.textContent='Os PINs não coincidem.';return;}
+  var pins=getPins();
+  if(pinFor==='admin')pins.admin=p1;
+  else pins.barbs[pinFor]=p1;
+  savePins(pins);salvarDados();fMod('mod-pin');
+  toast('PIN alterado com sucesso!');
+}
+
+/* ── NAV ── */
+function sw(t){
+  if(!isAdmin()&&(t==='barb'||t==='rel'||t==='cfg')){sw('fila');return;}
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.nt').forEach(function(n){n.classList.remove('active');});
+  document.getElementById('pg-'+t).classList.add('on');
+  var nt=document.getElementById('t-'+t);if(nt)nt.classList.add('active');
+  if(t==='rel'){popFBS();renderRel();}
+  if(t==='cad'||t==='agenda'){popABS();}
+  if(t==='barb')renderBarbs();
+  if(t==='hc')renderHC();
+  if(t==='agenda')renderAg();
+  window.scrollTo(0,0);
+}
+
+/* ── PAGAMENTO ── */
+function spg(t,el){pgSel=t;document.querySelectorAll('.pgo').forEach(function(b){b.className='pgo';});el.classList.add(t==='Pix'?'ap':t==='Dinheiro'?'ad':t==='Fiado'?'af':'ac');}
+
+/* ── BARBEIROS ── */
+function popBS(id){var s=document.getElementById(id);if(!s)return;var v=s.value;s.innerHTML='<option value="">Selecione...</option>'+barbs.map(function(b){return '<option value="'+b.id+'">'+b.nome+'</option>';}).join('');if(v)s.value=v;}
+function popABS(){['c-barb','ag-barb'].forEach(popBS);}
+function popFBS(){var s=document.getElementById('f-barb');var v=s.value;s.innerHTML='<option value="">Todos</option>'+barbs.map(function(b){return '<option value="'+b.id+'">'+b.nome+'</option>';}).join('');if(v)s.value=v;}
+function addBarb(){
+  if(barbs.length>=2){alert('Plano Básico: máximo 2 barbeiros.\nFaça upgrade para o Plano Profissional!');return;}
+  var n=document.getElementById('b-nome').value.trim();
+  var c=parseInt(document.getElementById('b-com').value)||40;
+  var p=document.getElementById('b-pin').value.trim();
+  if(!n){alert('Informe o nome.');return;}
+  if(p&&!/^\d{4}$/.test(p)){alert('PIN deve ter 4 dígitos numéricos.');return;}
+  var id=Date.now();barbs.push({id:id,nome:n,com:c});
+  var pins=getPins();pins.barbs[id]=p||'1234';savePins(pins);
+  document.getElementById('b-nome').value='';document.getElementById('b-com').value='40';document.getElementById('b-pin').value='';
+  salvarDados();renderBarbs();popABS();popFBS();
+  toast(n+' adicionado — PIN: '+(p||'1234 (padrão)'));
+}
+function delBarb(id){
+  if(!confirm('Remover este barbeiro?'))return;
+  barbs=barbs.filter(function(b){return b.id!==id;});
+  var pins=getPins();delete pins.barbs[id];savePins(pins);
+  renderBarbs();popABS();popFBS();salvarDados();
+}
+function renderBarbs(){
+  var el=document.getElementById('barb-list');
+  if(!barbs.length){el.innerHTML='<div class="empty"><span class="ei">✂</span><div>Nenhum barbeiro cadastrado.</div></div>';return;}
+  el.innerHTML=barbs.map(function(b){
+    var ats=hist.filter(function(h){return h.bid==b.id;});
+    var tot=ats.reduce(function(s,h){return s+h.valor;},0);
+    var com=tot*(b.com/100);
+    return '<div class="bc">'+
+      '<div class="bav">'+ini(b.nome)+'</div>'+
+      '<div class="bi"><div class="bn">'+b.nome+' <span style="font-size:10px;color:var(--mt)">· '+b.com+'% comissão</span></div>'+
+      '<div class="bs">'+ats.length+' atend. · Bruto: R$ '+tot.toFixed(2)+' · <span style="color:var(--grn)">Comissão: R$ '+com.toFixed(2)+'</span></div></div>'+
+      '<div style="display:flex;gap:6px">'+
+        '<button class="btn" style="padding:6px 10px;font-size:10px;border:1px solid var(--bg);color:var(--mt);background:transparent" onclick="openPinModal('+b.id+')">🔑 PIN</button>'+
+        '<button class="bdel" onclick="delBarb('+b.id+')">✕</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+/* ── AUTOCOMPLETE ── */
+function cuniqs(){var m={};hist.forEach(function(h){if(!m[h.tel])m[h.tel]={nome:h.nome,tel:h.tel,serv:h.serv};m[h.tel].serv=h.serv;});return Object.values(m);}
+function acB(v,lid,tid){
+  if(!v||v.length<2){closeAc(lid);return;}
+  var r=cuniqs().filter(function(c){return c.nome.toLowerCase().includes(v.toLowerCase());});
+  var el=document.getElementById(lid);
+  if(!r.length){el.innerHTML='';el.classList.remove('open');return;}
+  el._it=r;
+  el.innerHTML=r.slice(0,5).map(function(c,i){return '<div class="ac-item" onmousedown="acSel(\''+lid+'\',\''+tid+'\','+i+')">'+c.nome+'<div class="ac-sub">'+c.tel+' · último: '+c.serv+'</div></div>';}).join('');
+  el.classList.add('open');
+}
+function acSel(lid,tid,i){
+  var el=document.getElementById(lid);var c=el._it[i];
+  var nid=lid==='ac-cad'?'c-nome':'ag-nome';
+  document.getElementById(nid).value=c.nome;document.getElementById(tid).value=c.tel;
+  closeAc(lid);toast('Cliente '+c.nome+' carregado');
+}
+function closeAc(id){var el=document.getElementById(id);if(el)el.classList.remove('open');}
+
+/* ── AGENDAMENTOS ── */
+function addAg(){
+  var nome=document.getElementById('ag-nome').value.trim();
+  var tel=document.getElementById('ag-tel').value.trim().replace(/\D/g,'');
+  var data=document.getElementById('ag-data').value;
+  var hr=document.getElementById('ag-hora').value;
+  var serv=document.getElementById('ag-serv').value;
+  var bid=document.getElementById('ag-barb').value;
+  var val=parseFloat(document.getElementById('ag-val').value);
+  var obs=document.getElementById('ag-obs').value.trim();
+  if(!nome||!tel||!data||!hr||!serv){alert('Preencha nome, WhatsApp, data, horário e serviço.');return;}
+  if(isNaN(val)||val<=0){alert('Informe o valor.');return;}
+  if(!isAdmin()&&cur)bid=cur.id;
+  var ag={id:Date.now(),nome:nome,tel:tel,data:data,horario:hr,serv:serv,bid:bid||null,bnome:bid?gbn(bid):'Sem barbeiro',valor:val,obs:obs,status:'agendado'};
+  ags.push(ag);selAg=ag;
+  var msg='📅 *AURON PRO — Agendamento Confirmado* ✂️\n\nOlá, *'+nome+'*! 👑\n\nSeu agendamento foi confirmado:\n\n• Data: *'+fmtDia(data)+', '+fmtD(data)+'*\n• Horário: *'+hr+'*\n• Serviço: '+serv+'\n• Barbeiro: '+ag.bnome+'\n• Valor: R$ '+val.toFixed(2)+'\n'+(obs?'• Obs: '+obs+'\n':'')+'\nChegue 5 min antes. 🖤✨';
+  document.getElementById('mag-info').innerHTML='<div class="mr"><span class="mrl">Cliente</span><span class="mrv">'+nome+'</span></div><div class="mr"><span class="mrl">Data</span><span class="mrv">'+fmtDia(data)+', '+fmtD(data)+'</span></div><div class="mr"><span class="mrl">Horário</span><span class="mrv">'+hr+'</span></div><div class="mr"><span class="mrl">Serviço</span><span class="mrv">'+serv+'</span></div><div class="mr"><span class="mrl">Barbeiro</span><span class="mrv">'+ag.bnome+'</span></div><div class="mr"><span class="mrl">Valor</span><span class="mrv g">R$ '+val.toFixed(2)+'</span></div>';
+  document.getElementById('mag-msg').textContent=msg;
+  document.getElementById('mod-ag').classList.add('open');
+  ['ag-nome','ag-tel','ag-hora','ag-serv','ag-barb','ag-val','ag-obs'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('ag-data').value=hojeISO();
+  salvarDados();updStats();
+}
+function confirmarAgWA(){
+  if(!selAg)return;var ag=selAg;
+  var msg='📅 *AURON PRO — Agendamento Confirmado* ✂️\n\nOlá, *'+ag.nome+'*! 👑\n\nSeu agendamento foi confirmado:\n\n• Data: *'+fmtDia(ag.data)+', '+fmtD(ag.data)+'*\n• Horário: *'+ag.horario+'*\n• Serviço: '+ag.serv+'\n• Barbeiro: '+ag.bnome+'\n• Valor: R$ '+ag.valor.toFixed(2)+'\n'+(ag.obs?'• Obs: '+ag.obs+'\n':'')+'\nChegue 5 min antes. 🖤✨';
+  salvarDados();fMod('mod-ag');renderAg();
+  var t=ag.tel.startsWith('55')?ag.tel:'55'+ag.tel;
+  window.open('https://wa.me/'+t+'?text='+encodeURIComponent(msg),'_blank');
+  toast('Agendado — WhatsApp abrindo...');
+}
+function agFila(id){
+  var ag=ags.find(function(x){return x.id===id;});if(!ag)return;
+  fila.push({id:Date.now(),nome:ag.nome,tel:ag.tel,serv:ag.serv,bid:ag.bid,bnome:ag.bnome,valor:ag.valor,pgto:'Dinheiro',hora:hora(),data:hoje(),status:'aguardando'});
+  ag.status='na_fila';salvarDados();renderAg();renderFila();updStats();sw('fila');toast(ag.nome+' → fila');
+}
+function delAg(id){ags=ags.filter(function(x){return x.id!==id;});salvarDados();renderAg();updStats();}
+function renderAg(){
+  var el=document.getElementById('ag-list');
+  var lista=ags.filter(function(a){
+    var ok=a.data===hojeISO()&&a.status==='agendado';
+    if(!isAdmin()&&cur)ok=ok&&(a.bid==cur.id);
+    return ok;
+  }).sort(function(a,b){return a.horario.localeCompare(b.horario);});
+  if(!lista.length){el.innerHTML='<div class="empty"><span class="ei">◷</span><div>Nenhum agendamento para hoje.</div></div>';return;}
+  el.innerHTML=lista.map(function(a){
+    return '<div class="ag-item"><div class="ag-hora">'+a.horario+'</div><div class="ag-info"><div class="ag-nome">'+a.nome+'</div><div class="ag-det"><span>✂ '+a.serv+'</span><span>◈ '+a.bnome+'</span><span>R$ '+a.valor.toFixed(2)+'</span>'+(a.obs?'<span>📝 '+a.obs+'</span>':'')+'</div><span class="sbg sag">◷ Agendado</span></div><div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0"><button class="bgrn" onclick="agFila('+a.id+')">→ Fila</button><button class="bred" onclick="delAg('+a.id+')">✕</button></div></div>';
+  }).join('');
+}
+
+/* ── FILA ── */
+function addCliente(){
+  var nome=document.getElementById('c-nome').value.trim();
+  var tel=document.getElementById('c-tel').value.trim().replace(/\D/g,'');
+  var serv=document.getElementById('c-serv').value;
+  var bid=document.getElementById('c-barb').value;
+  var val=parseFloat(document.getElementById('c-val').value);
+  if(!nome){alert('Informe o nome.');return;}
+  if(!tel||tel.length<10){alert('Informe WhatsApp com DDD.');return;}
+  if(!serv){alert('Selecione o serviço.');return;}
+  if(isNaN(val)||val<=0){alert('Informe o valor.');return;}
+  if(!isAdmin()&&cur)bid=cur.id;
+  fila.push({id:Date.now(),nome:nome,tel:tel,serv:serv,bid:bid||null,bnome:bid?gbn(bid):'Sem barbeiro',valor:val,pgto:pgSel||'Dinheiro',hora:hora(),data:hoje(),status:'aguardando'});
+  ['c-nome','c-tel','c-serv','c-barb','c-val'].forEach(function(id){document.getElementById(id).value='';});
+  document.querySelectorAll('.pgo').forEach(function(b){b.className='pgo';});pgSel='';
+  salvarDados();renderFila();updStats();sw('fila');toast(nome+' adicionado à fila');
+}
+function renderFila(){
+  var el=document.getElementById('fila-list');
+  var lista=(!isAdmin()&&cur)?fila.filter(function(c){return c.bid==cur.id;}):fila;
+  if(!lista.length){el.innerHTML='<div class="empty"><span class="ei">○</span><div>Fila vazia.</div></div>';return;}
+  el.innerHTML=lista.map(function(c,i){
+    return '<div class="fi-item"><div class="fi-num">'+(i+1)+'</div><div class="fi-info"><div class="fi-nome">'+c.nome+'</div><div class="fi-det"><span>✂ '+c.serv+'</span><span>◈ '+c.bnome+'</span><span>'+c.hora+'</span><span>'+c.pgto+'</span></div><span class="sbg '+(c.status==='atendendo'?'so':'sw')+'">'+(c.status==='atendendo'?'● Atendendo':'◌ Aguardando')+'</span></div><div class="fi-right"><div class="fi-val">R$ '+c.valor.toFixed(2)+'</div><div class="fi-acts"><button class="bgrn" onclick="iniciar('+c.id+')">'+(c.status==='atendendo'?'▶ Andamento':'▶ Iniciar')+'</button><button class="bred" onclick="abrirFin('+c.id+')">✓ Finalizar</button></div></div></div>';
+  }).join('');
+}
+function iniciar(id){var c=fila.find(function(x){return x.id===id;});if(c){c.status='atendendo';renderFila();toast('Atendimento iniciado');}}
+
+/* ── MODAL FINALIZAR ── */
+function abrirFin(id){
+  selFin=fila.find(function(x){return x.id===id;});if(!selFin)return;
+  var c=selFin;
+  document.getElementById('m-info').innerHTML='<div class="mr"><span class="mrl">Cliente</span><span class="mrv">'+c.nome+'</span></div><div class="mr"><span class="mrl">Serviço</span><span class="mrv">'+c.serv+'</span></div><div class="mr"><span class="mrl">Barbeiro</span><span class="mrv">'+c.bnome+'</span></div><div class="mr"><span class="mrl">Pagamento</span><span class="mrv">'+c.pgto+'</span></div><div class="mr"><span class="mrl">Valor</span><span class="mrv g">R$ '+c.valor.toFixed(2)+'</span></div>';
+  var h=hora(),d=hoje();
+  document.getElementById('m-msg').textContent='✂️ *AURON PRO — Barbearia Premium*\n\nOlá, *'+c.nome+'*! 👑\n\nSeu atendimento foi finalizado!\n\n📋 *Resumo:*\n• Serviço: '+c.serv+'\n• Barbeiro: '+c.bnome+'\n• Pagamento: '+c.pgto+'\n• Valor: R$ '+c.valor.toFixed(2)+'\n• Data: '+d+' às '+h+'\n\nObrigado pela preferência! 🖤✨';
+  document.getElementById('mod-fin').classList.add('open');
+}
+function abrirWA(){
+  if(!selFin)return;var c=selFin,h=hora(),d=hoje();
+  var msg='✂️ *AURON PRO — Barbearia Premium*\n\nOlá, *'+c.nome+'*! 👑\n\nSeu atendimento foi finalizado!\n\n📋 *Resumo:*\n• Serviço: '+c.serv+'\n• Barbeiro: '+c.bnome+'\n• Pagamento: '+c.pgto+'\n• Valor: R$ '+c.valor.toFixed(2)+'\n• Data: '+d+' às '+h+'\n\nObrigado pela preferência! 🖤✨';
+  hist.push(Object.assign({},c,{hfim:h,dfim:d}));
+  fila=fila.filter(function(x){return x.id!==c.id;});selFin=null;
+  fMod('mod-fin');renderFila();updStats();renderBarbs();
+  var t=c.tel.startsWith('55')?c.tel:'55'+c.tel;
+  salvarDados();window.open('https://wa.me/'+t+'?text='+encodeURIComponent(msg),'_blank');
+  toast('Finalizado — WhatsApp abrindo...');
+}
+function fMod(id){document.getElementById(id).classList.remove('open');selFin=null;selAg=null;}
+
+/* ── STATS ── */
+function updStats(){
+  var mf=(!isAdmin()&&cur)?fila.filter(function(c){return c.bid==cur.id;}):fila;
+  var mh=(!isAdmin()&&cur)?hist.filter(function(h){return h.bid==cur.id;}):hist;
+  document.getElementById('sf').textContent=mf.length;
+  document.getElementById('sa').textContent=mh.length;
+  var tot=mh.reduce(function(s,c){return s+c.valor;},0);
+  document.getElementById('sfat').textContent=tot>=1000?'R$'+(tot/1000).toFixed(1)+'k':'R$'+tot.toFixed(2);
+  document.getElementById('sag').textContent=ags.filter(function(a){var ok=a.status==='agendado';if(!isAdmin()&&cur)ok=ok&&(a.bid==cur.id);return ok;}).length;
+}
+
+/* ── HISTORICO ── */
+function renderHC(){
+  var busca=(document.getElementById('hc-busca').value||'').toLowerCase();
+  var src=(!isAdmin()&&cur)?hist.filter(function(h){return h.bid==cur.id;}):hist;
+  var map={};src.forEach(function(h){if(!map[h.tel])map[h.tel]={nome:h.nome,tel:h.tel,items:[],total:0};map[h.tel].items.push(h);map[h.tel].total+=h.valor;});
+  var lista=Object.values(map).filter(function(c){return !busca||c.nome.toLowerCase().includes(busca);}).sort(function(a,b){return b.items.length-a.items.length;});
+  var el=document.getElementById('hc-list');
+  if(!lista.length){el.innerHTML='<div class="empty"><span class="ei">♟</span><div>Nenhum cliente no histórico.</div></div>';return;}
+  el.innerHTML=lista.map(function(c){var ult=c.items[c.items.length-1];return '<div class="hc-item" onclick="abrirHC(\''+c.tel+'\')"><div class="hc-nome"><span>'+c.nome+'</span><span class="hc-count">'+c.items.length+' visita'+(c.items.length>1?'s':'')+'</span></div><div class="hc-det"><span>Último: '+ult.serv+'</span><span>'+ult.dfim+'</span><span style="color:var(--gold)">R$ '+c.total.toFixed(2)+'</span></div></div>';}).join('');
+}
+function abrirHC(tel){
+  var src=(!isAdmin()&&cur)?hist.filter(function(h){return h.bid==cur.id;}):hist;
+  var its=src.filter(function(h){return h.tel===tel;});if(!its.length)return;
+  var nome=its[its.length-1].nome;
+  var tot=its.reduce(function(s,h){return s+h.valor;},0);
+  var sm={};its.forEach(function(h){sm[h.serv]=(sm[h.serv]||0)+1;});
+  var fav=Object.entries(sm).sort(function(a,b){return b[1]-a[1];})[0];
+  document.getElementById('mhc-nome').textContent=nome;
+  document.getElementById('mhc-tel').textContent=tel;
+  document.getElementById('mhc-stats').innerHTML='<div class="mr"><span class="mrl">Visitas</span><span class="mrv">'+its.length+'</span></div><div class="mr"><span class="mrl">Total gasto</span><span class="mrv g">R$ '+tot.toFixed(2)+'</span></div><div class="mr"><span class="mrl">Ticket médio</span><span class="mrv">R$ '+(tot/its.length).toFixed(2)+'</span></div><div class="mr"><span class="mrl">Serviço favorito</span><span class="mrv">'+fav[0]+' ('+fav[1]+'x)</span></div><div class="mr"><span class="mrl">Última visita</span><span class="mrv">'+its[its.length-1].dfim+'</span></div>';
+  document.getElementById('mhc-hist').innerHTML=its.slice().reverse().slice(0,8).map(function(h){return '<div class="hhi"><div><div class="hhi-s">'+h.serv+'</div><div class="hhi-d">'+h.bnome+' · '+h.pgto+' · '+h.dfim+'</div></div><div class="hhi-v">R$ '+h.valor.toFixed(2)+'</div></div>';}).join('');
+  document.getElementById('mod-hc').classList.add('open');
+}
+
+/* ── RELATORIO ── */
+function swRel(t,el){relTab=t;document.querySelectorAll('.tsub').forEach(function(x){x.classList.remove('active');});el.classList.add('active');renderRel();}
+function getDados(){
+  var fd=document.getElementById('f-data').value;var fb=document.getElementById('f-barb').value;
+  var d=hist.slice();
+  if(fd){var p=fd.split('-');var df=p[2]+'/'+p[1]+'/'+p[0];d=d.filter(function(h){return h.dfim===df;});}
+  if(fb)d=d.filter(function(h){return h.bid==fb;});return d;
+}
+function renderRel(){
+  var dados=getDados();var el=document.getElementById('rel-cont');
+  if(!dados.length){el.innerHTML='<div class="empty"><span class="ei">▦</span><div>Nenhum atendimento neste filtro.</div></div>';return;}
+  var tot=dados.reduce(function(s,h){return s+h.valor;},0);
+  if(relTab==='geral')rGeral(dados,tot,el);
+  else if(relTab==='barbeiros')rBarb(dados,tot,el);
+  else rServ(dados,el);
+}
+function rGeral(dados,tot,el){
+  var pm={};dados.forEach(function(h){if(!pm[h.pgto])pm[h.pgto]=0;pm[h.pgto]+=h.valor;});
+  var pgr=Object.entries(pm).map(function(e){return '<div class="bsr"><span class="bsn"><span class="pb '+pgC(e[0])+'">'+e[0]+'</span></span><span class="bsv">R$ '+e[1].toFixed(2)+'</span></div>';}).join('');
+  var tr=dados.slice().reverse().map(function(h){return '<tr><td>'+h.nome+'</td><td>'+h.serv+'</td><td>'+h.bnome+'</td><td><span class="pb '+pgC(h.pgto)+'">'+h.pgto+'</span></td><td style="color:var(--gold);font-family:\'Cinzel\',serif;font-weight:600">R$ '+h.valor.toFixed(2)+'</td><td style="color:var(--mt)">'+h.hfim+'</td></tr>';}).join('');
+  el.innerHTML='<div class="rsum4"><div class="rcard"><div class="rv">R$ '+tot.toFixed(2)+'</div><div class="rl">Total Faturado</div></div><div class="rcard"><div class="rv">'+dados.length+'</div><div class="rl">Atendimentos</div></div><div class="rcard"><div class="rv">R$ '+(tot/dados.length).toFixed(2)+'</div><div class="rl">Ticket Médio</div></div><div class="rcard"><div class="rv">'+ags.filter(function(a){return a.status==='agendado';}).length+'</div><div class="rl">Agendados</div></div></div><div class="stit" style="font-size:10px">Por Pagamento</div><div class="bsumm">'+pgr+'</div><div class="stit" style="font-size:10px">Lista Detalhada</div><div style="overflow-x:auto"><table class="rtbl"><thead><tr><th>Cliente</th><th>Serviço</th><th>Barbeiro</th><th>Pgto</th><th>Valor</th><th>Hora</th></tr></thead><tbody>'+tr+'</tbody></table></div>';
+}
+function rBarb(dados,tot,el){
+  var bm={};dados.forEach(function(h){if(!bm[h.bnome])bm[h.bnome]={bid:h.bid,q:0,t:0};bm[h.bnome].q++;bm[h.bnome].t+=h.valor;});
+  var rows=Object.entries(bm).sort(function(a,b){return b[1].t-a[1].t;}).map(function(e){var cp=e[1].bid?gbc(e[1].bid):40;var com=e[1].t*(cp/100);return '<tr><td style="font-weight:500">'+e[0]+'</td><td>'+e[1].q+'</td><td style="color:var(--gold);font-family:\'Cinzel\',serif">R$ '+e[1].t.toFixed(2)+'</td><td style="color:var(--mt)">'+cp+'%</td><td style="color:var(--grn);font-weight:600">R$ '+com.toFixed(2)+'</td><td style="color:var(--mt)">R$ '+(e[1].t-com).toFixed(2)+'</td></tr>';}).join('');
+  var totCom=Object.values(bm).reduce(function(s,b){return s+(b.t*(b.bid?gbc(b.bid):40)/100);},0);
+  el.innerHTML='<div class="rsum4"><div class="rcard"><div class="rv">R$ '+tot.toFixed(2)+'</div><div class="rl">Total Bruto</div></div><div class="rcard"><div class="rv" style="color:var(--grn)">R$ '+totCom.toFixed(2)+'</div><div class="rl">Comissões</div></div><div class="rcard"><div class="rv">R$ '+(tot-totCom).toFixed(2)+'</div><div class="rl">Lucro Líquido</div></div><div class="rcard"><div class="rv">'+Object.keys(bm).length+'</div><div class="rl">Barbeiros</div></div></div><div style="overflow-x:auto"><table class="rtbl"><thead><tr><th>Barbeiro</th><th>Atend.</th><th>Bruto</th><th>% Com.</th><th>A Pagar</th><th>Barbearia</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function rServ(dados,el){
+  var sm={};dados.forEach(function(h){if(!sm[h.serv])sm[h.serv]={q:0,t:0};sm[h.serv].q++;sm[h.serv].t+=h.valor;});
+  var sorted=Object.entries(sm).sort(function(a,b){return b[1].q-a[1].q;});
+  var maxQ=sorted.length?sorted[0][1].q:1;
+  var rows=sorted.map(function(e,i){var pct=Math.round((e[1].q/maxQ)*100);return '<div class="rank-item"><div class="rank-num">'+(i+1)+'</div><div class="rank-bar-wrap"><div class="rank-nome">'+e[0]+'</div><div class="rank-bar"><div class="rank-bar-fill" style="width:'+pct+'%"></div></div></div><div class="rank-info"><div style="color:var(--tx);font-weight:500">'+e[1].q+'x</div><div style="color:var(--gold)">R$ '+e[1].t.toFixed(2)+'</div></div></div>';}).join('');
+  el.innerHTML='<div class="rsum4"><div class="rcard"><div class="rv">'+sorted.length+'</div><div class="rl">Serviços</div></div><div class="rcard"><div class="rv">'+dados.length+'</div><div class="rl">Atendimentos</div></div><div class="rcard" style="grid-column:span 2"><div class="rv" style="font-size:14px">'+(sorted.length?sorted[0][0]:'—')+'</div><div class="rl">Mais Vendido</div></div></div><div class="bsumm">'+rows+'</div>';
+}
+function exportRel(){
+  var dados=getDados();if(!dados.length){alert('Nenhum dado para exportar.');return;}
+  var tot=dados.reduce(function(s,h){return s+h.valor;},0);
+  var bm={};dados.forEach(function(h){if(!bm[h.bnome])bm[h.bnome]={bid:h.bid,q:0,t:0};bm[h.bnome].q++;bm[h.bnome].t+=h.valor;});
+  var sm={};dados.forEach(function(h){if(!sm[h.serv])sm[h.serv]={q:0,t:0};sm[h.serv].q++;sm[h.serv].t+=h.valor;});
+  var fd=document.getElementById('f-data').value;var fb=document.getElementById('f-barb').value;
+  var d=fd?fd.split('-').reverse().join('/'):hoje();var bn=fb?gbn(fb):'Todos';
+  var sep='='.repeat(62);var lin='-'.repeat(62);
+  var bsum=Object.entries(bm).map(function(e){var com=e[1].t*(e[1].bid?gbc(e[1].bid):40)/100;return '  '+e[0].padEnd(20)+e[1].q+' atend.  Bruto: R$ '+e[1].t.toFixed(2)+'  Comissao: R$ '+com.toFixed(2);}).join('\n');
+  var ssum=Object.entries(sm).sort(function(a,b){return b[1].q-a[1].q;}).map(function(e,i){return '  '+(i+1)+'. '+e[0].padEnd(20)+e[1].q+'x  R$ '+e[1].t.toFixed(2);}).join('\n');
+  var rows=dados.slice().reverse().map(function(h){return '  '+h.nome.slice(0,15).padEnd(16)+h.serv.slice(0,13).padEnd(14)+h.bnome.slice(0,11).padEnd(12)+h.pgto.padEnd(10)+'R$ '+h.valor.toFixed(2).padStart(7)+'  '+h.hfim;}).join('\n');
+  var totCom=Object.values(bm).reduce(function(s,b){return s+(b.t*(b.bid?gbc(b.bid):40)/100);},0);
+  var txt=sep+'\n      AURON PRO - RELATORIO DIARIO\n'+sep+'\n  Data: '+d+'  Filtro: '+bn+'\n  Gerado: '+hoje()+' as '+hora()+'\n'+sep+'\n\n  RESUMO\n'+lin+'\n  Faturamento Bruto : R$ '+tot.toFixed(2)+'\n  Total Comissoes   : R$ '+totCom.toFixed(2)+'\n  Lucro Liquido     : R$ '+(tot-totCom).toFixed(2)+'\n  Atendimentos      : '+dados.length+'\n  Ticket Medio      : R$ '+(tot/dados.length).toFixed(2)+'\n\n  POR BARBEIRO + COMISSAO\n'+lin+'\n'+bsum+'\n\n  SERVICOS MAIS VENDIDOS\n'+lin+'\n'+ssum+'\n\n  LISTA DETALHADA\n'+lin+'\n  CLIENTE         SERVICO        BARBEIRO     PGTO       VALOR   HORA\n'+lin+'\n'+rows+'\n'+lin+'\n  TOTAL: R$ '+tot.toFixed(2)+'\n'+sep+'\n  Gerado por AURON PRO - Barbearia Premium\n'+sep;
+  var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='auron-pro-relatorio-'+d.replace(/\//g,'-')+'.txt';a.click();URL.revokeObjectURL(url);
+  toast('Relatorio exportado!');
+}
+
+
+/* ── PERSISTÊNCIA ── */
+function salvarDados(){
+  try{
+    localStorage.setItem('ap_fila', JSON.stringify(fila));
+    localStorage.setItem('ap_hist', JSON.stringify(hist));
+    localStorage.setItem('ap_barbs', JSON.stringify(barbs));
+    localStorage.setItem('ap_ags', JSON.stringify(ags));
+  }catch(e){}
+}
+function carregarDados(){
+  try{
+    var f=localStorage.getItem('ap_fila');if(f)fila=JSON.parse(f);
+    var h=localStorage.getItem('ap_hist');if(h)hist=JSON.parse(h);
+    var b=localStorage.getItem('ap_barbs');if(b)barbs=JSON.parse(b);
+    var a=localStorage.getItem('ap_ags');if(a)ags=JSON.parse(a);
+  }catch(e){}
+}
+function limparDadosDia(){
+  if(!confirm('Limpar fila e agendamentos do dia? O histórico de atendimentos será mantido.'))return;
+  fila=[];
+  ags=ags.filter(function(a){return a.data!==hojeISO();});
+  salvarDados();renderFila();renderAg();updStats();
+  toast('Dados do dia limpos!');
+}
+
+/* INIT */
+carregarDados();
+document.getElementById('f-data').value=hojeISO();
+document.getElementById('ag-data').value=hojeISO();
+</script>
+</body>
+</html>
